@@ -1,0 +1,23 @@
+{
+  "plate": {
+    "width": 1.0,
+    "height": 1.0
+  },
+  "grid": {
+    "nx": 41,
+    "ny": 31
+  },
+  "thermal_diffusivity": 0.01,
+  "initial_temperature": 20.0,
+  "boundary_temperatures": {
+    "top": 80.0,
+    "bottom": 20.0,
+    "left": 0.0,
+    "right": 100.0
+  },
+  "simulation": {
+    "total_time": 0.2,
+    "time_step": 0.001,
+    "output_interval_steps": 50
+  }
+}

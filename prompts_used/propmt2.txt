@@ -1,0 +1,172 @@
+Task: Build a 2D Heat Diffusion Simulator in Python from Scratch
+
+You are an experienced Python scientific software engineer. I want you to help me develop a small but well-structured scientific simulation project from scratch.
+
+1. Project objective
+
+Develop a Python application that simulates heat diffusion in a two-dimensional rectangular metal plate using the 2D heat equation:
+
+∂T/∂t = α (∂²T/∂x² + ∂²T/∂y²)
+
+Where:
+
+T is the temperature.
+t is time.
+α is the thermal diffusivity.
+x and y are the spatial coordinates.
+
+Use an explicit finite difference method (Forward Time Central Space / FTCS) to solve the equation numerically.
+
+2. Functional requirements
+
+The application must:
+
+Read simulation parameters from a JSON configuration file.
+Allow the user to configure:
+Plate width and height.
+Number of grid points in each direction.
+Thermal diffusivity.
+Initial temperature.
+Boundary temperatures.
+Total simulation time.
+Time step.
+Frequency of output generation.
+Initialize the temperature field as a 2D NumPy array.
+Implement the numerical heat diffusion algorithm.
+Apply fixed-temperature (Dirichlet) boundary conditions.
+Save temperature snapshots at selected time steps.
+Save the final temperature distribution as a CSV file.
+Generate a temperature distribution visualization using Matplotlib.
+Save the visualization as a PNG image.
+Provide clear error messages for invalid configuration parameters.
+3. Numerical requirements
+
+Pay particular attention to numerical correctness.
+
+Implement the 2D explicit finite difference scheme correctly.
+Check the numerical stability condition before starting the simulation.
+For a uniform grid, enforce the stability condition:
+
+α Δt (1/Δx² + 1/Δy²) ≤ 1/2
+
+Reject unstable configurations with a helpful error message.
+Ensure that the boundary temperatures remain fixed throughout the simulation.
+Avoid modifying the temperature field in-place in a way that corrupts the numerical update.
+Use appropriate floating-point precision.
+4. Project structure
+
+Create a clean and maintainable project structure. Use something similar to:
+
+heat-diffusion-simulator/ ├── src/ │ └── heat_simulator/ │ ├── init.py │ ├── config.py │ ├── solver.py │ ├── visualization.py │ └── main.py ├── config/ │ └── simulation.json ├── output/ ├── tests/ │ ├── test_config.py │ └── test_solver.py ├── Dockerfile ├── requirements.txt ├── README.md └── .gitignore
+
+You may adjust this structure if you have a good technical reason.
+
+5. Software engineering requirements
+Use Python 3.12.
+Follow PEP 8 conventions.
+Use meaningful variable and function names.
+Add type hints.
+Write docstrings for important classes and functions.
+Separate configuration handling, numerical computation, visualization, and application execution.
+Avoid unnecessary abstractions and overengineering.
+Do not hardcode simulation parameters in the solver.
+Use pathlib for filesystem operations.
+Handle invalid input gracefully.
+6. Testing requirements
+
+Use pytest.
+
+Implement tests for:
+
+Configuration file loading.
+Invalid configuration values.
+Numerical stability validation.
+Preservation of boundary temperatures.
+Correct temperature field dimensions.
+A simple physical sanity check: temperatures should evolve in the expected direction for a basic heat diffusion scenario.
+
+Tests must be deterministic and should not depend on external files or internet access.
+
+7. Docker requirements
+
+Create a Dockerfile that:
+
+Uses an appropriate Python 3.12 base image.
+Installs dependencies.
+Copies the project into the container.
+Executes the application.
+Allows configuration and output directories to be mounted as Docker volumes.
+
+The simulation must be executable using Docker without requiring a local Python installation.
+
+8. Documentation requirements
+
+Create a README.md explaining:
+
+What the application does.
+The physical equation being solved.
+The numerical method.
+Project structure.
+Installation instructions.
+How to run locally.
+How to run using Docker.
+How to configure a simulation.
+Where generated files are stored.
+How to execute tests.
+Known limitations and assumptions.
+9. Development workflow — IMPORTANT
+
+Do not immediately generate the entire project without explaining your decisions.
+
+Work in the following stages:
+
+Stage 1: Design
+
+Explain the architecture.
+Explain the numerical algorithm.
+Explain the stability condition.
+Present the proposed project structure.
+Identify potential numerical and software engineering pitfalls.
+
+Stage 2: Implementation
+
+Implement the project.
+Create all necessary files.
+Keep the implementation simple and understandable.
+Explain the purpose of each important module.
+
+Stage 3: Verification
+
+Run the automated tests.
+Check the numerical implementation.
+Identify and fix bugs.
+Verify that the simulation produces the expected output files.
+
+Stage 4: Containerization
+
+Build the Docker image.
+Explain how to run the application inside Docker.
+Verify the Docker execution if Docker is available in the environment.
+
+Stage 5: Final documentation
+
+Complete the README.
+Provide example commands.
+Explain the implementation and its limitations.
+10. Important instructions
+
+This is an educational software engineering assignment.
+
+I want to understand the code, not simply receive generated files.
+
+Therefore:
+
+Explain important implementation decisions.
+Do not invent test results. Report only tests you actually execute.
+Do not silently ignore errors.
+If something is ambiguous, ask me before making a major assumption.
+Prefer readable, maintainable code over clever implementations.
+Do not add unnecessary dependencies.
+Do not claim that Docker works unless you have actually verified it.
+
+Start with Stage 1 (Design). Present your proposed architecture and wait for my approval before implementing the code. 

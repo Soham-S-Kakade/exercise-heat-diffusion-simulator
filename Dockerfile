@@ -16,4 +16,4 @@ RUN mkdir -p /app/output
 VOLUME ["/app/config", "/app/output"]
 
 ENTRYPOINT ["python", "-m", "heat_simulator.main"]
-CMD ["config/simulation.json", "--output-dir", "output"]
+CMD ["config/simulation.json"]

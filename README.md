@@ -6,36 +6,30 @@ A small Python application that simulates heat diffusion in a rectangular metal 
 
 The solver integrates the two-dimensional heat equation
 
-\[
-\frac{\partial T}{\partial t}
-= \alpha \left(
-\frac{\partial^2 T}{\partial x^2}
-+ \frac{\partial^2 T}{\partial y^2}
-\right),
-\]
+```text
+dT/dt = alpha * (d^2T/dx^2 + d^2T/dy^2)
+```
 
-where `T` is temperature, `t` is time, and `alpha` is thermal diffusivity. The plate has fixed-temperature (Dirichlet) boundaries. Units are not imposed, but all inputs must use a consistent unit system.
+where `T` is temperature, `t` is time, and `alpha` is thermal diffusivity. The plate has fixed-temperature (Dirichlet) boundaries. Temperature inputs and results are in degrees Celsius (°C). Use consistent units for plate dimensions, time, and thermal diffusivity; for example, meters, seconds, and square meters per second.
 
 ## Numerical method
 
 The implementation uses the explicit Forward Time Central Space (FTCS) finite difference method. For each interior grid point,
 
-\[
-T_{i,j}^{n+1} = T_{i,j}^{n} + \alpha \Delta t \left[
-\frac{T_{i,j+1}^{n}-2T_{i,j}^{n}+T_{i,j-1}^{n}}{\Delta x^2}
-+
-\frac{T_{i+1,j}^{n}-2T_{i,j}^{n}+T_{i-1,j}^{n}}{\Delta y^2}
-\right].
-\]
+```text
+T[i,j]^(n+1) = T[i,j]^n + alpha*dt * (
+    (T[i,j+1]^n - 2*T[i,j]^n + T[i,j-1]^n) / dx^2
+  + (T[i+1,j]^n - 2*T[i,j]^n + T[i-1,j]^n) / dy^2
+)
+```
 
 Arrays have shape `(ny, nx)`: rows are the `y` direction and columns are the `x` direction. Grid spacing is `width / (nx - 1)` and `height / (ny - 1)`. Calculations use `float64`. Every step computes interior values from the previous field and writes to a copy, preventing partially updated neighbor values from entering the stencil.
 
 For this scheme, stability requires
 
-\[
-\alpha \Delta t \left(\frac{1}{\Delta x^2}+\frac{1}{\Delta y^2}\right)
-\leq \frac{1}{2}.
-\]
+```text
+alpha*dt * (1/dx^2 + 1/dy^2) <= 1/2
+```
 
 The application rejects unstable configurations before time integration and reports the maximum stable time step.
 
@@ -52,9 +46,10 @@ heat-diffusion-simulator/
 │       └── main.py            # CLI, output generation, error reporting
 ├── config/
 │   └── simulation.json        # Example simulation
-├── output/                    # Generated CSV and PNG files
+├── output/                    # Timestamped run directories (created on execution)
 ├── tests/
 │   ├── test_config.py
+│   ├── test_main.py
 │   └── test_solver.py
 ├── Dockerfile
 ├── requirements.txt
@@ -78,16 +73,16 @@ On Windows, activate the environment with `.venv\Scripts\activate` instead.
 ## Run locally
 
 ```sh
-PYTHONPATH=src python -m heat_simulator.main config/simulation.json --output-dir output
+PYTHONPATH=src python -m heat_simulator.main config/simulation.json
 ```
 
-The positional argument is the configuration path. `--output-dir` is optional and defaults to `output`.
+The positional argument is the configuration path. Each run creates a timestamped directory under `output` by default. Use `--output-dir` to choose a different parent directory for run folders.
 
 Windows PowerShell syntax for setting `PYTHONPATH` for one command is:
 
 ```powershell
 $env:PYTHONPATH = "src"
-python -m heat_simulator.main config/simulation.json --output-dir output
+python -m heat_simulator.main config/simulation.json
 ```
 
 ## Run with Docker
@@ -114,10 +109,10 @@ docker run --rm \
   -v "$(pwd)/config:/app/config:ro" \
   -v "$(pwd)/output:/app/output" \
   heat-diffusion-simulator \
-  config/my_simulation.json --output-dir output
+  config/my_simulation.json
 ```
 
-CSV and PNG files appear in the host's `output` directory.
+Each Docker run creates a timestamped subdirectory under the mounted host `output` directory.
 
 ## Configuration
 
@@ -147,9 +142,9 @@ Example:
 |---|---|
 | `plate.width`, `plate.height` | Positive physical dimensions. |
 | `grid.nx`, `grid.ny` | Grid point counts in each direction, including boundaries; integers of at least 3. |
-| `thermal_diffusivity` | Positive `alpha` in the heat equation. |
-| `initial_temperature` | Finite initial temperature of the field before boundary values are applied. |
-| `boundary_temperatures.*` | Finite fixed temperatures on the four sides. |
+| `thermal_diffusivity` | Positive `alpha` in the heat equation (m²/s when dimensions are in meters and time is in seconds). |
+| `initial_temperature` | Finite initial temperature in °C, before boundary values are applied. |
+| `boundary_temperatures.*` | Finite fixed temperatures in °C on the four sides. |
 | `simulation.total_time` | Positive simulated duration; must be an integer multiple of `time_step` within numerical tolerance. |
 | `simulation.time_step` | Positive fixed integration step, subject to the stability condition. |
 | `simulation.output_interval_steps` | Positive integer snapshot frequency in time steps. |
@@ -160,18 +155,19 @@ Where side temperatures differ, top and bottom are applied first and left and ri
 
 ## Generated files
 
-For an output interval of 50 steps, the example run produces:
+For an output interval of 50 steps, each run produces a timestamped directory, for example:
 
 ```text
 output/
-├── snapshots/
-│   ├── temperature_000000.csv  # Initial field
-│   ├── temperature_000050.csv
-│   ├── temperature_000100.csv
-│   ├── temperature_000150.csv
-│   └── temperature_000200.csv
-├── final_temperature.csv       # Complete final grid in y/x row order
-└── temperature.png             # Final temperature heat map
+└── 20261219_113600_123456/
+    ├── snapshots/
+    │   ├── temperature_000000.csv  # Initial field
+    │   ├── temperature_000050.csv
+    │   ├── temperature_000100.csv
+    │   ├── temperature_000150.csv
+    │   └── temperature_000200.csv
+    ├── final_temperature.csv      # Complete final grid in y/x row order (°C)
+    └── temperature.png            # Final temperature heat map (°C)
 ```
 
 Snapshots are written at step zero and every `output_interval_steps`. The final CSV and PNG are always generated. CSV files contain plain comma-separated numbers without headers.

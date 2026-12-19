@@ -2,6 +2,7 @@
 
 import argparse
 from collections.abc import Sequence
+from datetime import datetime
 from pathlib import Path
 import sys
 
@@ -19,14 +20,17 @@ CSV_FORMAT = "%.10e"
 def build_argument_parser() -> argparse.ArgumentParser:
     """Construct the application's command-line argument parser."""
     parser = argparse.ArgumentParser(
-        description="Simulate two-dimensional heat diffusion with explicit FTCS."
+        description=(
+            "Simulate two-dimensional heat diffusion with explicit FTCS. "
+            "Temperatures are in degrees Celsius (°C)."
+        )
     )
     parser.add_argument("config", type=Path, help="path to the JSON configuration")
     parser.add_argument(
         "--output-dir",
         type=Path,
         default=Path("output"),
-        help="directory for CSV snapshots and final outputs (default: output)",
+        help="parent directory for timestamped run folders (default: output)",
     )
     return parser
 
@@ -38,9 +42,22 @@ def _write_temperature_csv(
 
 
 def run_application(config_path: Path, output_directory: Path) -> None:
-    """Load a configuration, run its simulation, and write all requested outputs."""
+    """Run a simulation and write outputs to a new timestamped directory."""
     config: SimulationConfig = load_config(config_path)
-    snapshots_directory = output_directory / "snapshots"
+    output_directory.mkdir(parents=True, exist_ok=True)
+    timestamp = datetime.now().strftime("%Y%m%d_%H%M%S_%f")
+    run_directory = output_directory / timestamp
+    suffix = 1
+    while True:
+        try:
+            run_directory.mkdir()
+        except FileExistsError:
+            run_directory = output_directory / f"{timestamp}_{suffix}"
+            suffix += 1
+        else:
+            break
+
+    snapshots_directory = run_directory / "snapshots"
     snapshots_directory.mkdir(parents=True, exist_ok=True)
 
     def save_snapshot(step: int, temperature: NDArray[np.float64]) -> None:
@@ -49,13 +66,13 @@ def run_application(config_path: Path, output_directory: Path) -> None:
 
     final_temperature = solve(config, on_snapshot=save_snapshot)
 
-    final_csv_path = output_directory / "final_temperature.csv"
-    final_plot_path = output_directory / "temperature.png"
+    final_csv_path = run_directory / "final_temperature.csv"
+    final_plot_path = run_directory / "temperature.png"
     _write_temperature_csv(final_csv_path, final_temperature)
     save_temperature_plot(final_temperature, config, final_plot_path)
 
     print(f"Simulation completed in {config.number_of_steps} time steps.")
-    print(f"Final CSV: {final_csv_path}")
+    print(f"Final CSV (temperature in °C): {final_csv_path}")
     print(f"Visualization: {final_plot_path}")
 
 

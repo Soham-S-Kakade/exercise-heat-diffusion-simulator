@@ -35,7 +35,7 @@ def save_temperature_plot(
     elapsed_time = config.number_of_steps * config.time_step
     axes.set_title(f"Temperature distribution at t = {elapsed_time:.6g}")
     colorbar = figure.colorbar(image, ax=axes)
-    colorbar.set_label("Temperature")
+    colorbar.set_label("Temperature (°C)")
 
     try:
         figure.savefig(output_path, dpi=160)
